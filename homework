@@ -1,0 +1,79 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+using namespace std;
+
+class FileHandler {
+public:
+    virtual void Display(const char* path) {
+        ifstream file(path);
+        if (!file) {
+            cout << "Cannot open file" << endl;
+            return;
+        }
+        char ch;
+        while (file.get(ch)) {
+            cout << ch;
+        }
+        cout << endl;
+        file.close();
+    }
+};
+
+class AsciiFileHandler : public FileHandler {
+public:
+    void Display(const char* path) override {
+        ifstream file(path);
+        if (!file) {
+            cout << "Cannot open file" << endl;
+            return;
+        }
+        char ch;
+        while (file.get(ch)) {
+            cout << int((unsigned char)ch) << " ";
+        }
+        cout << endl;
+        file.close();
+    }
+};
+
+class BinaryFileHandler : public FileHandler {
+public:
+    void Display(const char* path) override {
+        ifstream file(path, ios::binary);
+        if (!file) {
+            cout << "Cannot open file" << endl;
+            return;
+        }
+        unsigned char ch;
+        while (file.read((char*)&ch, 1)) {
+            for (int i = 7; i >= 0; i--) {
+                cout << ((ch >> i) & 1);
+            }
+            cout << " ";
+        }
+        cout << endl;
+        file.close();
+    }
+};
+
+int main() {
+    string filename;
+    cout << "Enter file path: ";
+    getline(cin, filename);
+
+    FileHandler base;
+    AsciiFileHandler ascii;
+    BinaryFileHandler binary;
+
+    cout << "Normal output:" << endl;
+    base.Display(filename.c_str());
+
+    cout << "ASCII codes:" << endl;
+    ascii.Display(filename.c_str());
+
+    cout << "Binary codes:" << endl;
+    binary.Display(filename.c_str());
+
+    return 0;
+}
